@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت اطلاعات افراد | دفترچه هوشمند</title>
+
+  <!-- فونت فارسی وزیرمتن از گوگل فونت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- بارگذاری Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'Segoe UI', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* تنظیمات پایه و متغیرهای تم برای سه حالت: روشن، شیشه‌ای روشن و تیره شیشه‌ای */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08), transparent 45%),
+                     radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%);
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --subbox-bg: #f8fafc;
+      --subbox-border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --backdrop-blur: 10px;
+      --modal-bg: #ffffff;
+      --accent-soft: #eef2ff;
+      --accent-text: #4338ca;
+    }
+
+    [data-theme="glass-light"] {
+      --bg-page: #e0e7ff;
+      --bg-gradient: radial-gradient(at 10% 10%, #c7d2fe 0px, transparent 50%),
+                     radial-gradient(at 90% 15%, #bae6fd 0px, transparent 50%),
+                     radial-gradient(at 50% 90%, #fbcfe8 0px, transparent 55%),
+                     linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #fdf2f8 100%);
+      --card-bg: rgba(255, 255, 255, 0.62);
+      --card-border: rgba(255, 255, 255, 0.78);
+      --card-shadow: 0 14px 36px -8px rgba(31, 38, 135, 0.14);
+      --subbox-bg: rgba(255, 255, 255, 0.58);
+      --subbox-border: rgba(255, 255, 255, 0.82);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --input-bg: rgba(255, 255, 255, 0.72);
+      --input-border: rgba(255, 255, 255, 0.9);
+      --header-bg: rgba(255, 255, 255, 0.58);
+      --backdrop-blur: 18px;
+      --modal-bg: rgba(255, 255, 255, 0.88);
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-text: #4338ca;
+    }
+
+    [data-theme="glass-dark"] {
+      --bg-page: #0b1120;
+      --bg-gradient: radial-gradient(at 15% 15%, rgba(79, 70, 229, 0.28) 0px, transparent 50%),
+                     radial-gradient(at 85% 20%, rgba(14, 165, 233, 0.22) 0px, transparent 50%),
+                     radial-gradient(at 50% 90%, rgba(168, 85, 247, 0.22) 0px, transparent 55%),
+                     linear-gradient(135deg, #0b1120 0%, #111827 55%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.58);
+      --card-border: rgba(148, 163, 184, 0.2);
+      --card-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.5);
+      --subbox-bg: rgba(15, 23, 42, 0.55);
+      --subbox-border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(15, 23, 42, 0.65);
+      --input-border: rgba(148, 163, 184, 0.25);
+      --header-bg: rgba(15, 23, 42, 0.65);
+      --backdrop-blur: 18px;
+      --modal-bg: rgba(15, 23, 42, 0.92);
+      --accent-soft: rgba(99, 102, 241, 0.25);
+      --accent-text: #a5b4fc;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-header {
+      background-color: var(--header-bg);
+      backdrop-filter: blur(var(--backdrop-blur));
+      -webkit-backdrop-filter: blur(var(--backdrop-blur));
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .theme-card {
+      background-color: var(--card-bg);
+      backdrop-filter: blur(var(--backdrop-blur));
+      -webkit-backdrop-filter: blur(var(--backdrop-blur));
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    .theme-subbox {
+      background-color: var(--subbox-bg);
+      border: 1px solid var(--subbox-border);
+    }
+
+    .theme-input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-primary);
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .theme-modal {
+      background-color: var(--modal-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .text-secondary-var {
+      color: var(--text-secondary);
+    }
+
+    .text-muted-var {
+      color: var(--text-muted);
+    }
+
+    .accent-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* انیمیشن نرم برای کارت‌ها و مودال‌ها */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.25s ease-out both;
+    }
+
+    /* اسکرول‌بار تمیز */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+    }
+
+    /* مخفی کردن اسکرول‌بار برای نوارهای انتخاب تاریخ */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- هدر چسبان بالا -->
+  <header class="theme-header sticky top-0 z-30 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- عنوان و شمارنده -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">مدیریت اطلاعات افراد</h1>
+                <span id="totalCountBadge" class="accent-badge text-xs font-bold px-2.5 py-1 rounded-full">
+                  ۰ نفر
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-muted-var mt-0.5">ذخیره‌سازی آفلاین با کپی سریع هر فیلد</p>
+            </div>
+          </div>
+
+          <!-- دکمه افزودن در موبایل -->
+          <button
+            type="button"
+            onclick="openPersonModal()"
+            class="lg:hidden inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-md shadow-indigo-500/25 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>افزودن</span>
+          </button>
+        </div>
+
+        <!-- نوار ابزار: انتخاب تم، پشتیبان‌گیری، بازیابی و افزودن فرد -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- سوییچر سه حالته تم -->
+          <div class="theme-subbox inline-flex items-center p-1 rounded-xl gap-1" role="group" aria-label="انتخاب پوسته">
+            <button type="button" data-theme-btn="light" onclick="setTheme('light')" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span>روشن</span>
+            </button>
+            <button type="button" data-theme-btn="glass-light" onclick="setTheme('glass-light')" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              <span>شیشه‌ای</span>
+            </button>
+            <button type="button" data-theme-btn="glass-dark" onclick="setTheme('glass-dark')" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span>تیره</span>
+            </button>
+          </div>
+
+          <!-- دکمه پشتیبان‌گیری JSON -->
+          <button
+            type="button"
+            onclick="exportJSON()"
+            title="دریافت فایل پشتیبان (JSON)"
+            class="theme-subbox hover:border-indigo-400 text-secondary-var hover:text-indigo-600 px-3 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>پشتیبان‌گیری</span>
+          </button>
+
+          <!-- دکمه بازیابی JSON -->
+          <button
+            type="button"
+            onclick="document.getElementById('importFileInput').click()"
+            title="بازیابی اطلاعات از فایل JSON"
+            class="theme-subbox hover:border-emerald-400 text-secondary-var hover:text-emerald-600 px-3 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>بازیابی</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+
+          <!-- دکمه افزودن فرد جدید در دسکتاپ -->
+          <button
+            type="button"
+            onclick="openPersonModal()"
+            class="hidden lg:inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-indigo-500/25 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>افزودن فرد جدید</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- نوار جستجو -->
+      <div class="mt-4 relative">
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-muted-var">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="renderCards()"
+          placeholder="جستجو بر اساس نام، تاریخ تولد، کد فیدا، کد اختصاصی یا فیلدهای اضافه..."
+          class="theme-input w-full pr-11 pl-10 py-3 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+        />
+        <button
+          type="button"
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          title="پاک کردن جستجو"
+          class="hidden absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted-var hover:text-rose-500 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- بخش اصلی نمایش کارت‌های افراد -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- شبکه کارت‌ها -->
+    <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+
+    <!-- حالت خالی یا بدون نتیجه -->
+    <div id="emptyState" class="hidden theme-card rounded-3xl p-8 sm:p-12 text-center max-w-md mx-auto mt-8 animate-card">
+      <div class="w-16 h-16 mx-auto rounded-2xl accent-badge flex items-center justify-center mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <h2 id="emptyStateTitle" class="text-lg font-extrabold mb-1.5">هنوز فردی ثبت نشده است</h2>
+      <p id="emptyStateDesc" class="text-sm text-muted-var mb-6">
+        برای شروع، اولین فرد را با تمام کدها و مشخصاتش اضافه کنید.
+      </p>
+      <button
+        type="button"
+        onclick="openPersonModal()"
+        class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg shadow-indigo-500/25 transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>افزودن فرد جدید</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- مودال افزودن و ویرایش فرد -->
+  <div id="personModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm overflow-y-auto">
+    <div class="theme-modal w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto animate-card">
+      <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-300/25">
+        <h2 id="modalTitle" class="text-lg font-extrabold">افزودن فرد جدید</h2>
+        <button
+          type="button"
+          onclick="closePersonModal()"
+          title="بستن"
+          class="p-2 rounded-xl text-muted-var hover:text-rose-500 hover:bg-rose-500/10 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="personForm" onsubmit="savePerson(event)" class="space-y-4">
+        <input type="hidden" id="personId" />
+
+        <!-- نام و نام خانوادگی -->
+        <div>
+          <label for="inputName" class="block text-xs font-bold text-secondary-var mb-1.5">
+            نام و نام خانوادگی <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="inputName"
+            required
+            placeholder="مثلاً: سارا رضایی"
+            class="theme-input w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+          />
+        </div>
+
+        <!-- تاریخ تولد (انتخاب‌گر نواری شمسی) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-secondary-var">
+              تاریخ تولد (شمسی)
+            </label>
+            <div class="flex items-center gap-2">
+              <span
+                id="birthDatePreview"
+                dir="ltr"
+                class="accent-badge font-mono text-xs font-bold px-2.5 py-1 rounded-lg tracking-wider"
+              >
+                ثبت نشده
+              </span>
+              <button
+                type="button"
+                id="clearBirthDateBtn"
+                onclick="clearBirthDate()"
+                class="hidden text-xs font-semibold text-rose-500 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition"
+              >
+                پاک کردن
+              </button>
+            </div>
+          </div>
+
+          <input type="hidden" id="inputBirthDate" />
+
+          <div class="theme-subbox rounded-2xl p-3 space-y-2.5">
+            <!-- نوار سال -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-muted-var w-9 shrink-0">سال</span>
+              <button
+                type="button"
+                onclick="stepDateStrip('year', -1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="سال قبل"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <div
+                id="yearStrip"
+                dir="ltr"
+                class="no-scrollbar flex-1 flex items-center gap-1.5 overflow-x-auto scroll-smooth py-0.5 px-1 select-none"
+              ></div>
+              <button
+                type="button"
+                onclick="stepDateStrip('year', 1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="سال بعد"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- نوار ماه -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-muted-var w-9 shrink-0">ماه</span>
+              <button
+                type="button"
+                onclick="stepDateStrip('month', -1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="ماه قبل"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <div
+                id="monthStrip"
+                class="no-scrollbar flex-1 flex items-center gap-1.5 overflow-x-auto scroll-smooth py-0.5 px-1 select-none"
+              ></div>
+              <button
+                type="button"
+                onclick="stepDateStrip('month', 1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="ماه بعد"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- نوار روز -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-muted-var w-9 shrink-0">روز</span>
+              <button
+                type="button"
+                onclick="stepDateStrip('day', -1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="روز قبل"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <div
+                id="dayStrip"
+                dir="ltr"
+                class="no-scrollbar flex-1 flex items-center gap-1.5 overflow-x-auto scroll-smooth py-0.5 px-1 select-none"
+              ></div>
+              <button
+                type="button"
+                onclick="stepDateStrip('day', 1)"
+                class="w-7 h-7 rounded-lg theme-input flex items-center justify-center text-secondary-var hover:text-indigo-600 shrink-0 active:scale-90 transition"
+                title="روز بعد"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- کد فیدا -->
+        <div>
+          <label for="inputFidaCode" class="block text-xs font-bold text-secondary-var mb-1.5">
+            کد فیدا
+          </label>
+          <input
+            type="text"
+            id="inputFidaCode"
+            inputmode="numeric"
+            dir="ltr"
+            placeholder="مثلاً: 109482736152"
+            class="theme-input w-full px-4 py-3 rounded-xl text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+          />
+        </div>
+
+        <!-- کد اختصاصی -->
+        <div>
+          <label for="inputSpecialCode" class="block text-xs font-bold text-secondary-var mb-1.5">
+            کد اختصاصی
+          </label>
+          <input
+            type="text"
+            id="inputSpecialCode"
+            inputmode="numeric"
+            dir="ltr"
+            placeholder="مثلاً: 48291037"
+            class="theme-input w-full px-4 py-3 rounded-xl text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+          />
+        </div>
+
+        <!-- فیلدهای اضافه (دلخواه) -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-bold text-secondary-var">
+              فیلدهای اضافه (دلخواه)
+            </label>
+            <button
+              type="button"
+              onclick="addCustomFieldRow()"
+              class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700 accent-badge px-2.5 py-1.5 rounded-xl active:scale-95 transition"
+            >
+              <span>+ افزودن فیلد جدید</span>
+            </button>
+          </div>
+
+          <div id="customFieldsContainer" class="space-y-2.5">
+            <!-- ردیف‌های فیلد اضافه به صورت پویا اینجا ساخته می‌شوند -->
+          </div>
+          <p id="customFieldsHint" class="text-[11px] text-muted-var mt-1.5">
+            می‌توانید فیلدهایی مثل شماره موبایل، کد پستی، شماره پاسپورت یا هر کد دیگر اضافه کنید.
+          </p>
+        </div>
+
+        <!-- دکمه‌های فرم -->
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200/20">
+          <button
+            type="button"
+            onclick="closePersonModal()"
+            class="theme-subbox px-4 py-2.5 rounded-xl text-sm font-semibold text-secondary-var hover:opacity-80 transition"
+          >
+            انصراف
+          </button>
+          <button
+            type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/25 transition"
+          >
+            ذخیره اطلاعات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال تأیید حذف (بدون استفاده از window.confirm) -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
+    <div class="theme-modal w-full max-w-sm rounded-3xl p-6 animate-card text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold mb-1.5">حذف اطلاعات فرد</h3>
+      <p class="text-sm text-muted-var mb-6">
+        آیا از حذف <strong id="deleteTargetName" class="text-rose-500"></strong> اطمینان دارید؟ این عملیات قابل بازگشت نیست.
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="theme-subbox flex-1 py-2.5 rounded-xl text-sm font-semibold text-secondary-var hover:opacity-80 transition"
+        >
+          انصراف
+        </button>
+        <button
+          type="button"
+          onclick="confirmDelete()"
+          class="flex-1 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-rose-500/25 transition"
+        >
+          بله، حذف شود
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- اعلان شناور (Toast) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300"
+  >
+    <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold bg-slate-900 text-white border border-slate-700/60">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">کپی شد</span>
+    </div>
+  </div>
+
+  <script>
+    // کلیدهای ذخیره‌سازی در localStorage
+    const STORAGE_KEY = 'persian_people_cards_v1';
+    const THEME_KEY = 'persian_people_theme_v1';
+
+    // داده‌های نمونه برای اولین بار که برنامه باز می‌شود
+    const DEFAULT_PEOPLE = [
+      {
+        id: 'sample-1',
+        name: 'سارا رضایی',
+        birthDate: '1378/08/24',
+        fidaCode: '104928374651',
+        specialCode: '84920173',
+        customFields: [
+          { label: 'شماره موبایل', value: '09123456789' }
+        ]
+      },
+      {
+        id: 'sample-2',
+        name: 'محمدحسین کریمی',
+        birthDate: '1382/02/15',
+        fidaCode: '108374629104',
+        specialCode: '39104852',
+        customFields: []
+      }
+    ];
+
+    // ثابت‌ها و وضعیت انتخاب‌گر تاریخ شمسی نواری
+    const JALALI_MONTHS = [
+      { num: 1, name: 'فروردین' },
+      { num: 2, name: 'اردیبهشت' },
+      { num: 3, name: 'خرداد' },
+      { num: 4, name: 'تیر' },
+      { num: 5, name: 'مرداد' },
+      { num: 6, name: 'شهریور' },
+      { num: 7, name: 'مهر' },
+      { num: 8, name: 'آبان' },
+      { num: 9, name: 'آذر' },
+      { num: 10, name: 'دی' },
+      { num: 11, name: 'بهمن' },
+      { num: 12, name: 'اسفند' }
+    ];
+    const MIN_YEAR = 1300;
+    const MAX_YEAR = 1406;
+
+    let datePickerState = {
+      year: null,
+      month: null,
+      day: null
+    };
+
+    let people = [];
+    let pendingDeleteId = null;
+    let toastTimer = null;
+
+    // تشخیص سال کبیسه شمسی (برای ۲۹ یا ۳۰ روزه بودن اسفند)
+    function isJalaliLeapYear(year) {
+      const remainders = [1, 5, 9, 13, 17, 22, 26, 30];
+      return remainders.includes(year % 33);
+    }
+
+    // تعداد روزهای هر ماه شمسی
+    function getDaysInJalaliMonth(year, month) {
+      if (!month) return 31;
+      if (month <= 6) return 31;
+      if (month <= 11) return 30;
+      return isJalaliLeapYear(year || 1380) ? 30 : 29;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    // اسکرول نرم گزینه انتخاب‌شده به وسط نوار
+    function scrollActiveIntoCenter(stripEl) {
+      if (!stripEl) return;
+      const active = stripEl.querySelector('[data-active="true"]');
+      if (!active) return;
+      const targetLeft = active.offsetLeft - (stripEl.clientWidth / 2) + (active.clientWidth / 2);
+      stripEl.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+
+    // رندر کردن ۳ نوار تاریخ (سال، ماه، روز) و پیش‌نمایش زنده
+    function renderDateStrips(shouldScroll = false) {
+      const yearStrip = document.getElementById('yearStrip');
+      const monthStrip = document.getElementById('monthStrip');
+      const dayStrip = document.getElementById('dayStrip');
+      const previewEl = document.getElementById('birthDatePreview');
+      const clearBtn = document.getElementById('clearBirthDateBtn');
+      const hiddenInput = document.getElementById('inputBirthDate');
+
+      // اصلاح خودکار روز در صورت تغییر ماه یا سال
+      const maxDays = getDaysInJalaliMonth(datePickerState.year, datePickerState.month);
+      if (datePickerState.day && datePickerState.day > maxDays) {
+        datePickerState.day = maxDays;
+      }
+
+      // ساخت دکمه‌های سال
+      let yearHTML = '';
+      for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+        const isActive = datePickerState.year === y;
+        yearHTML += `
+          <button
+            type="button"
+            data-active="${isActive}"
+            onclick="selectDatePart('year', ${y})"
+            class="shrink-0 px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold transition ${
+              isActive
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
+                : 'theme-input text-secondary-var hover:border-indigo-400'
+            }"
+          >${y}</button>
+        `;
+      }
+      yearStrip.innerHTML = yearHTML;
+
+      // ساخت دکمه‌های ماه
+      monthStrip.innerHTML = JALALI_MONTHS.map(m => {
+        const isActive = datePickerState.month === m.num;
+        return `
+          <button
+            type="button"
+            data-active="${isActive}"
+            onclick="selectDatePart('month', ${m.num})"
+            class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+              isActive
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
+                : 'theme-input text-secondary-var hover:border-indigo-400'
+            }"
+          >${pad2(m.num)} - ${m.name}</button>
+        `;
+      }).join('');
+
+      // ساخت دکمه‌های روز
+      let dayHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const isActive = datePickerState.day === d;
+        dayHTML += `
+          <button
+            type="button"
+            data-active="${isActive}"
+            onclick="selectDatePart('day', ${d})"
+            class="shrink-0 w-9 py-1.5 rounded-xl font-mono text-xs font-bold transition text-center ${
+              isActive
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
+                : 'theme-input text-secondary-var hover:border-indigo-400'
+            }"
+          >${pad2(d)}</button>
+        `;
+      }
+      dayStrip.innerHTML = dayHTML;
+
+      // به‌روزرسانی پیش‌نمایش و مقدار مخفی
+      if (datePickerState.year && datePickerState.month && datePickerState.day) {
+        const formatted = `${datePickerState.year}/${pad2(datePickerState.month)}/${pad2(datePickerState.day)}`;
+        previewEl.textContent = formatted;
+        hiddenInput.value = formatted;
+        clearBtn.classList.remove('hidden');
+      } else {
+        previewEl.textContent = 'ثبت نشده';
+        hiddenInput.value = '';
+        clearBtn.classList.add('hidden');
+      }
+
+      if (shouldScroll) {
+        requestAnimationFrame(() => {
+          scrollActiveIntoCenter(yearStrip);
+          scrollActiveIntoCenter(monthStrip);
+          scrollActiveIntoCenter(dayStrip);
+        });
+      }
+    }
+
+    // انتخاب یک بخش از تاریخ (در صورت انتخاب اولین بخش، بقیه روی مقدار پیش‌فرض تنظیم می‌شوند تا تاریخ کامل شود)
+    function selectDatePart(part, value) {
+      datePickerState[part] = value;
+      if (!datePickerState.year) datePickerState.year = 1380;
+      if (!datePickerState.month) datePickerState.month = 1;
+      if (!datePickerState.day) datePickerState.day = 1;
+      renderDateStrips(true);
+    }
+
+    // حرکت سریع با دکمه‌های چپ/راست هر نوار
+    function stepDateStrip(part, delta) {
+      if (!datePickerState.year) datePickerState.year = 1380;
+      if (!datePickerState.month) datePickerState.month = 1;
+      if (!datePickerState.day) datePickerState.day = 1;
+
+      if (part === 'year') {
+        datePickerState.year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, datePickerState.year + delta));
+      } else if (part === 'month') {
+        let nextM = datePickerState.month + delta;
+        if (nextM < 1) nextM = 12;
+        if (nextM > 12) nextM = 1;
+        datePickerState.month = nextM;
+      } else if (part === 'day') {
+        const maxD = getDaysInJalaliMonth(datePickerState.year, datePickerState.month);
+        let nextD = datePickerState.day + delta;
+        if (nextD < 1) nextD = maxD;
+        if (nextD > maxD) nextD = 1;
+        datePickerState.day = nextD;
+      }
+      renderDateStrips(true);
+    }
+
+    // پاک کردن تاریخ انتخاب‌شده
+    function clearBirthDate() {
+      datePickerState = { year: null, month: null, day: null };
+      renderDateStrips(false);
+    }
+
+    // تنظیم تاریخ روی نوارها هنگام ویرایش فرد
+    function setDatePickerFromString(dateStr) {
+      if (dateStr && /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(dateStr.trim())) {
+        const parts = dateStr.trim().split('/').map(Number);
+        const y = Math.min(MAX_YEAR, Math.max(MIN_YEAR, parts[0]));
+        const m = Math.min(12, Math.max(1, parts[1]));
+        const maxD = getDaysInJalaliMonth(y, m);
+        const d = Math.min(maxD, Math.max(1, parts[2]));
+        datePickerState = { year: y, month: m, day: d };
+        renderDateStrips(true);
+      } else {
+        datePickerState = { year: null, month: null, day: null };
+        renderDateStrips(false);
+        // اسکرول اولیه نوار سال به حوالی ۱۳۸۰ برای دسترسی سریع‌تر
+        requestAnimationFrame(() => {
+          const yearStrip = document.getElementById('yearStrip');
+          if (yearStrip) {
+            const targetBtn = Array.from(yearStrip.children).find(b => b.textContent === '1380');
+            if (targetBtn) {
+              yearStrip.scrollLeft = targetBtn.offsetLeft - (yearStrip.clientWidth / 2) + (targetBtn.clientWidth / 2);
+            }
+          }
+        });
+      }
+    }
+
+    // مدیریت ردیف‌های فیلد اضافه در فرم
+    function addCustomFieldRow(label = '', value = '') {
+      const container = document.getElementById('customFieldsContainer');
+      const row = document.createElement('div');
+      row.className = 'custom-field-row theme-subbox rounded-2xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 animate-card';
+      row.innerHTML = `
+        <input
+          type="text"
+          class="custom-field-label theme-input sm:w-2/5 px-3 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+          placeholder="عنوان فیلد (مثلاً: موبایل)"
+          value="${escapeHTML(label)}"
+        />
+        <div class="flex items-center gap-2 flex-1">
+          <input
+            type="text"
+            class="custom-field-value theme-input flex-1 px-3 py-2.5 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+            placeholder="مقدار فیلد"
+            value="${escapeHTML(value)}"
+          />
+          <button
+            type="button"
+            onclick="removeCustomFieldRow(this)"
+            title="حذف این فیلد"
+            class="p-2.5 rounded-xl text-rose-500 hover:bg-rose-500/10 active:scale-95 transition shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `;
+      container.appendChild(row);
+      updateCustomFieldsHint();
+    }
+
+    function removeCustomFieldRow(btn) {
+      const row = btn.closest('.custom-field-row');
+      if (row) row.remove();
+      updateCustomFieldsHint();
+    }
+
+    function updateCustomFieldsHint() {
+      const container = document.getElementById('customFieldsContainer');
+      const hint = document.getElementById('customFieldsHint');
+      if (!hint || !container) return;
+      hint.classList.toggle('hidden', container.children.length > 0);
+    }
+
+    // تبدیل اعداد انگلیسی به فارسی برای نمایش شمارنده
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    // ایمن‌سازی متن برای جلوگیری از XSS
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // بارگذاری اطلاعات از localStorage
+    function loadPeople() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          people = [...DEFAULT_PEOPLE];
+          savePeopleToStorage();
+        } else {
+          const parsed = JSON.parse(raw);
+          people = Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (e) {
+        people = [...DEFAULT_PEOPLE];
+      }
+    }
+
+    // ذخیره اطلاعات در localStorage
+    function savePeopleToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+      } catch (e) {
+        showToast('خطا در ذخیره اطلاعات در حافظه مرورگر', 'error');
+      }
+    }
+
+    // مدیریت تم (روشن، شیشه‌ای روشن، تیره شیشه‌ای)
+    function setTheme(themeName) {
+      const validThemes = ['light', 'glass-light', 'glass-dark'];
+      const chosen = validThemes.includes(themeName) ? themeName : 'glass-light';
+      document.documentElement.setAttribute('data-theme', chosen);
+      try {
+        localStorage.setItem(THEME_KEY, chosen);
+      } catch (e) {}
+
+      // به‌روزرسانی ظاهر دکمه‌های سوییچر تم
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-theme-btn') === chosen;
+        if (isActive) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-secondary-var', 'hover:text-indigo-500');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-secondary-var', 'hover:text-indigo-500');
+        }
+      });
+    }
+
+    function initTheme() {
+      let saved = 'glass-light';
+      try {
+        saved = localStorage.getItem(THEME_KEY) || 'glass-light';
+      } catch (e) {}
+      setTheme(saved);
+    }
+
+    // نمایش اعلان شناور (Toast)
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastInner = document.getElementById('toastInner');
+      const toastMessage = document.getElementById('toastMessage');
+
+      toastMessage.textContent = message;
+      if (type === 'error') {
+        toastInner.className = 'flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold bg-rose-600 text-white border border-rose-500';
+      } else {
+        toastInner.className = 'flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold bg-slate-900 text-white border border-slate-700/60';
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // تابع کپی بسیار مطمئن (سازگار با موبایل و iFrame)
+    async function copyText(text, buttonEl, labelForToast) {
+      if (!text || !String(text).trim()) {
+        showToast('مقداری برای کپی وجود ندارد', 'error');
+        return;
+      }
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (err) {
+        copied = false;
+      }
+
+      // روش جایگزین با textarea مخفی برای محیط‌های iFrame یا مرورگرهای قدیمی‌تر
+      if (!copied) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, 99999);
+          copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+        } catch (err) {
+          copied = false;
+        }
+      }
+
+      if (copied) {
+        showToast(labelForToast ? `${labelForToast} کپی شد` : 'با موفقیت کپی شد');
+        if (buttonEl) {
+          const originalHTML = buttonEl.dataset.originalHtml || buttonEl.innerHTML;
+          buttonEl.dataset.originalHtml = originalHTML;
+          buttonEl.innerHTML = `
+            <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span class="text-emerald-600 dark:text-emerald-400">کپی شد</span>
+          `;
+          buttonEl.classList.add('border-emerald-400/70', 'bg-emerald-500/10');
+          clearTimeout(buttonEl._copyTimer);
+          buttonEl._copyTimer = setTimeout(() => {
+            buttonEl.innerHTML = originalHTML;
+            buttonEl.classList.remove('border-emerald-400/70', 'bg-emerald-500/10');
+          }, 1500);
+        }
+      } else {
+        showToast('امکان کپی خودکار وجود نداشت', 'error');
+      }
+    }
+
+    // کپی یک فیلد مشخص از یک فرد
+    function copyField(personId, fieldKey, fieldLabel, btnEl) {
+      const person = people.find(p => p.id === personId);
+      if (!person) return;
+      copyText(person[fieldKey] || '', btnEl, fieldLabel);
+    }
+
+    // کپی یک فیلد اضافه دلخواه از یک فرد
+    function copyCustomField(personId, customIndex, btnEl) {
+      const person = people.find(p => p.id === personId);
+      if (!person || !Array.isArray(person.customFields)) return;
+      const item = person.customFields[customIndex];
+      if (!item) return;
+      copyText(item.value || '', btnEl, item.label || 'فیلد اضافه');
+    }
+
+    // کپی تمام اطلاعات یک فرد به صورت مرتب
+    function copyAllPerson(personId, btnEl) {
+      const person = people.find(p => p.id === personId);
+      if (!person) return;
+
+      const lines = [
+        `نام: ${person.name || '—'}`,
+        `تاریخ تولد: ${person.birthDate || '—'}`,
+        `کد فیدا: ${person.fidaCode || '—'}`,
+        `کد اختصاصی: ${person.specialCode || '—'}`
+      ];
+
+      if (Array.isArray(person.customFields)) {
+        person.customFields.forEach(cf => {
+          if (cf && (cf.label || cf.value)) {
+            lines.push(`${cf.label || 'فیلد اضافه'}: ${cf.value || '—'}`);
+          }
+        });
+      }
+
+      copyText(lines.join('\n'), btnEl, `تمام اطلاعات ${person.name}`);
+    }
+
+    // ساخت کادر جداگانه برای هر فیلد داخل کارت
+    function renderFieldBox(personId, fieldKey, label, value, isNumeric = false, customIndex = null) {
+      const hasValue = value && String(value).trim().length > 0;
+      const displayVal = hasValue ? escapeHTML(value) : 'ثبت نشده';
+      const valClasses = isNumeric
+        ? 'font-mono text-sm sm:text-base font-bold tracking-wider'
+        : 'text-sm sm:text-base font-bold';
+
+      const onClickHandler = customIndex !== null
+        ? `copyCustomField('${escapeHTML(personId)}', ${customIndex}, this)`
+        : `copyField('${escapeHTML(personId)}', '${fieldKey}', '${escapeHTML(label)}', this)`;
+
+      return `
+        <div class="theme-subbox rounded-2xl p-3 flex items-center justify-between gap-2.5 transition hover:border-indigo-400/50">
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-semibold text-muted-var mb-0.5">${escapeHTML(label)}</div>
+            <div class="${valClasses} ${hasValue ? '' : 'text-muted-var font-normal text-xs italic'} truncate" ${isNumeric && hasValue ? 'dir="ltr" style="text-align: right;"' : ''}>
+              ${displayVal}
+            </div>
+          </div>
+          <button
+            type="button"
+            ${hasValue ? '' : 'disabled'}
+            onclick="${onClickHandler}"
+            class="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-300/50 hover:border-indigo-500 hover:text-indigo-600 active:scale-95 transition disabled:opacity-35 disabled:cursor-not-allowed"
+            title="کپی ${escapeHTML(label)}"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>کپی</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // رندر کردن لیست کارت‌ها با پشتیبانی از جستجوی زنده
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyStateTitle');
+      const emptyDesc = document.getElementById('emptyStateDesc');
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const countBadge = document.getElementById('totalCountBadge');
+
+      const query = (searchInput.value || '').trim().toLowerCase();
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const filtered = people.filter(p => {
+        if (!query) return true;
+        const customMatch = Array.isArray(p.customFields) && p.customFields.some(cf =>
+          (cf.label || '').toLowerCase().includes(query) ||
+          (cf.value || '').toLowerCase().includes(query)
+        );
+        return (
+          (p.name || '').toLowerCase().includes(query) ||
+          (p.birthDate || '').toLowerCase().includes(query) ||
+          (p.fidaCode || '').toLowerCase().includes(query) ||
+          (p.specialCode || '').toLowerCase().includes(query) ||
+          customMatch
+        );
+      });
+
+      countBadge.textContent = `${toPersianDigits(people.length)} نفر`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        if (people.length > 0 && query) {
+          emptyTitle.textContent = 'نتیجه‌ای یافت نشد';
+          emptyDesc.textContent = 'عبارت جستجو شده با هیچ‌یک از افراد ثبت‌شده مطابقت ندارد.';
+        } else {
+          emptyTitle.textContent = 'هنوز فردی ثبت نشده است';
+          emptyDesc.textContent = 'برای شروع، اولین فرد را با تمام کدها و مشخصاتش اضافه کنید.';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(person => {
+        const customBlocks = Array.isArray(person.customFields)
+          ? person.customFields
+              .map((cf, idx) => {
+                const isCodeLike = /^[0-9A-Za-z\-_\/\s.+]+$/.test((cf.value || '').trim());
+                return renderFieldBox(person.id, null, cf.label || 'فیلد اضافه', cf.value, isCodeLike, idx);
+              })
+              .join('')
+          : '';
+
+        return `
+          <article class="theme-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3 animate-card">
+            <!-- هدر کارت فرد -->
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-300/25">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl accent-badge flex items-center justify-center font-extrabold text-sm shrink-0">
+                  ${escapeHTML((person.name || '؟').trim().charAt(0))}
+                </div>
+                <h3 class="font-extrabold text-base truncate" title="${escapeHTML(person.name)}">
+                  ${escapeHTML(person.name)}
+                </h3>
+              </div>
+
+              <!-- دکمه‌های ویرایش و حذف -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="openPersonModal('${escapeHTML(person.id)}')"
+                  title="ویرایش اطلاعات"
+                  class="p-2 rounded-xl text-muted-var hover:text-indigo-500 hover:bg-indigo-500/10 transition active:scale-95"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="openDeleteModal('${escapeHTML(person.id)}')"
+                  title="حذف فرد"
+                  class="p-2 rounded-xl text-muted-var hover:text-rose-500 hover:bg-rose-500/10 transition active:scale-95"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- کادرهای جداگانه برای هر فیلد -->
+            <div class="space-y-2.5 flex-1">
+              ${renderFieldBox(person.id, 'name', 'نام', person.name, false)}
+              ${renderFieldBox(person.id, 'birthDate', 'تاریخ تولد', person.birthDate, true)}
+              ${renderFieldBox(person.id, 'fidaCode', 'کد فیدا', person.fidaCode, true)}
+              ${renderFieldBox(person.id, 'specialCode', 'کد اختصاصی', person.specialCode, true)}
+              ${customBlocks}
+            </div>
+
+            <!-- دکمه کپی همه اطلاعات کارت -->
+            <div class="pt-2">
+              <button
+                type="button"
+                onclick="copyAllPerson('${escapeHTML(person.id)}', this)"
+                class="w-full py-2.5 px-4 rounded-2xl text-xs font-bold accent-badge hover:bg-indigo-600 hover:text-white active:scale-[0.98] transition flex items-center justify-center gap-2 border border-indigo-500/20"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>کپی همه اطلاعات این فرد</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById('searchInput');
+      searchInput.value = '';
+      renderCards();
+      searchInput.focus();
+    }
+
+    // باز کردن مودال افزودن یا ویرایش
+    function openPersonModal(personId = null) {
+      const modal = document.getElementById('personModal');
+      const title = document.getElementById('modalTitle');
+      const form = document.getElementById('personForm');
+      const customContainer = document.getElementById('customFieldsContainer');
+      form.reset();
+      customContainer.innerHTML = '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (personId) {
+        const person = people.find(p => p.id === personId);
+        if (!person) return;
+        title.textContent = 'ویرایش اطلاعات فرد';
+        document.getElementById('personId').value = person.id;
+        document.getElementById('inputName').value = person.name || '';
+        document.getElementById('inputFidaCode').value = person.fidaCode || '';
+        document.getElementById('inputSpecialCode').value = person.specialCode || '';
+        setDatePickerFromString(person.birthDate || '');
+
+        if (Array.isArray(person.customFields)) {
+          person.customFields.forEach(cf => addCustomFieldRow(cf.label || '', cf.value || ''));
+        }
+      } else {
+        title.textContent = 'افزودن فرد جدید';
+        document.getElementById('personId').value = '';
+        setDatePickerFromString('');
+      }
+
+      updateCustomFieldsHint();
+      setTimeout(() => document.getElementById('inputName').focus(), 80);
+    }
+
+    function closePersonModal() {
+      const modal = document.getElementById('personModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ذخیره فرد جدید یا ویرایش فرد موجود
+    function savePerson(event) {
+      event.preventDefault();
+      const id = document.getElementById('personId').value.trim();
+      const name = document.getElementById('inputName').value.trim();
+      const birthDate = document.getElementById('inputBirthDate').value.trim();
+      const fidaCode = document.getElementById('inputFidaCode').value.trim();
+      const specialCode = document.getElementById('inputSpecialCode').value.trim();
+
+      // جمع‌آوری فیلدهای اضافه دلخواه
+      const customFields = [];
+      document.querySelectorAll('#customFieldsContainer .custom-field-row').forEach(row => {
+        const label = row.querySelector('.custom-field-label').value.trim();
+        const value = row.querySelector('.custom-field-value').value.trim();
+        if (label || value) {
+          customFields.push({ label: label || 'فیلد اضافه', value });
+        }
+      });
+
+      if (!name) {
+        showToast('لطفاً نام فرد را وارد کنید', 'error');
+        return;
+      }
+
+      if (id) {
+        const idx = people.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          people[idx] = { id, name, birthDate, fidaCode, specialCode, customFields };
+          showToast('اطلاعات با موفقیت ویرایش شد');
+        }
+      } else {
+        const newPerson = {
+          id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          name,
+          birthDate,
+          fidaCode,
+          specialCode,
+          customFields
+        };
+        people.unshift(newPerson);
+        showToast('فرد جدید با موفقیت اضافه شد');
+      }
+
+      savePeopleToStorage();
+      renderCards();
+      closePersonModal();
+    }
+
+    // باز کردن مودال تأیید حذف
+    function openDeleteModal(personId) {
+      const person = people.find(p => p.id === personId);
+      if (!person) return;
+      pendingDeleteId = personId;
+      document.getElementById('deleteTargetName').textContent = person.name;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDelete() {
+      if (!pendingDeleteId) return;
+      people = people.filter(p => p.id !== pendingDeleteId);
+      savePeopleToStorage();
+      renderCards();
+      closeDeleteModal();
+      showToast('اطلاعات فرد حذف شد');
+    }
+
+    // پشتیبان‌گیری به صورت فایل JSON
+    function exportJSON() {
+      try {
+        const dataStr = JSON.stringify(people, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `people-backup-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('فایل پشتیبان دانلود شد');
+      } catch (e) {
+        showToast('خطا در تهیه فایل پشتیبان', 'error');
+      }
+    }
+
+    // بازیابی اطلاعات از فایل JSON
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) {
+            throw new Error('ساختار فایل معتبر نیست');
+          }
+          const sanitized = parsed
+            .filter(item => item && typeof item === 'object' && item.name)
+            .map(item => ({
+              id: item.id ? String(item.id) : 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              name: String(item.name || '').trim(),
+              birthDate: String(item.birthDate || '').trim(),
+              fidaCode: String(item.fidaCode || '').trim(),
+              specialCode: String(item.specialCode || '').trim(),
+              customFields: Array.isArray(item.customFields)
+                ? item.customFields
+                    .filter(cf => cf && typeof cf === 'object' && (cf.label || cf.value))
+                    .map(cf => ({
+                      label: String(cf.label || 'فیلد اضافه').trim(),
+                      value: String(cf.value || '').trim()
+                    }))
+                : []
+            }));
+
+          people = sanitized;
+          savePeopleToStorage();
+          renderCards();
+          showToast(`${toPersianDigits(sanitized.length)} فرد با موفقیت بازیابی شد`);
+        } catch (err) {
+          showToast('فایل انتخاب‌شده معتبر نیست', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // بستن مودال‌ها با کلید Escape یا کلیک روی پس‌زمینه
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePersonModal();
+        closeDeleteModal();
+      }
+    });
+
+    document.getElementById('personModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closePersonModal();
+    });
+
+    document.getElementById('deleteModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDeleteModal();
+    });
+
+    // راه‌اندازی اولیه برنامه
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadPeople();
+      renderCards();
+    });
+  </script>
+</body>
+</html>
